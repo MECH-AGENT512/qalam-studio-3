@@ -32,6 +32,27 @@ jobs:
           npx cap add android || true
           npx cap sync android
 
+      - name: Use Google Mirror for Maven (Fix 429 Error)
+        run: |
+          mkdir -p ~/.gradle
+          cat > ~/.gradle/init.gradle <<'EOF'
+          allprojects {
+            buildscript {
+              repositories {
+                maven { url 'https://maven-central.storage-download.googleapis.com/maven2' }
+                google()
+                gradlePluginPortal()
+              }
+            }
+            repositories {
+              maven { url 'https://maven-central.storage-download.googleapis.com/maven2' }
+              google()
+              mavenCentral()
+            }
+          }
+          EOF
+          cat ~/.gradle/init.gradle
+
       - name: Sync and Build APK with Retry
         run: |
           npx cap sync android
