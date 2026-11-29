@@ -32,10 +32,15 @@ jobs:
           npx cap add android || true
           npx cap sync android
 
-      - name: Sync and Build APK
+      - name: Sync and Build APK with Retry
         run: |
           npx cap sync android
-          cd android && chmod +x gradlew && ./gradlew assembleDebug || ./gradlew assembleDebug || ./gradlew assembleDebug
+          cd android && chmod +x gradlew
+          for i in 1 2 3 4 5; do
+            echo "Try $i..."
+            ./gradlew assembleDebug --max-workers=1 && break || echo "Failed, waiting 90 sec..." && sleep 90
+          done
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
